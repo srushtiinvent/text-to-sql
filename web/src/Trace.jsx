@@ -204,7 +204,7 @@ function Answer({ t }) {
         <div style={{ flex: '1 1 260px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
           <span className="lab">Confidence</span>
           <div className="row" style={{ gap: 10, alignItems: 'center' }}>
-            <span className="px" style={{ fontSize: 40, fontWeight: 700, lineHeight: 1 }}>{conf.score.toFixed(2)}</span>
+            <span className="num" style={{ fontSize: 40, lineHeight: 1 }}>{conf.score.toFixed(2)}</span>
             <span className={`tag ${conf.abstained ? 'warn' : 'ok'}`}>{conf.abstained ? 'not sure enough' : 'answered'}</span>
           </div>
           <div role="img" aria-label={`Confidence ${conf.score.toFixed(2)} out of 1`} className="row" style={{ gap: 4 }}>
@@ -216,14 +216,14 @@ function Answer({ t }) {
             </div>
           ) : null}
           <div className="row" style={{ gap: 6 }}>
-            {t.usage ? <span className="tag">{t.usage.calls} model calls</span> : null}
-            {t.timings_ms ? <span className="tag">{(t.timings_ms.total / 1000).toFixed(1)} s</span> : null}
+            {t.usage ? <span className="tag num">{t.usage.calls} model calls</span> : null}
+            {t.timings_ms ? <span className="tag num">{t.timings_ms.total < 1000 ? `${Math.round(t.timings_ms.total)} ms` : `${(t.timings_ms.total / 1000).toFixed(1)} s`}</span> : null}
           </div>
         </div>
         {a ? (
           <>
             <div style={{ flex: '1 1 220px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <span className="lab">{conf.abstained ? 'Best guess' : 'Result'}: {a.row_count} row{a.row_count === 1 ? '' : 's'}</span>
+              <span className="lab">{conf.abstained ? 'Best guess' : 'Result'}: <span className="num">{a.row_count}</span> row{a.row_count === 1 ? '' : 's'}</span>
               <DataTable columns={a.columns} rows={a.rows} />
               {a.row_count > 8 ? <div className="muted">and {a.row_count - 8} more</div> : null}
             </div>

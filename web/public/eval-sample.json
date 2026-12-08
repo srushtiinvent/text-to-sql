@@ -1,23 +1,67 @@
 {
-  "name": "dev50 (snapshot)",
+  "name": "dev50",
   "snapshot": true,
-  "note": "Work in progress: 10 of these 50 questions failed because the free model quota ran out, not because of wrong SQL. On the 40 that ran, the pipeline scored 57.5%.",
   "headline": {
     "questions": 50,
-    "execution_accuracy": 0.46,
-    "first_candidate_accuracy": 0.48,
-    "majority_vote_accuracy": 0.48,
-    "oracle_accuracy": 0.52,
+    "execution_accuracy": 0.6,
+    "first_candidate_accuracy": 0.58,
+    "majority_vote_accuracy": 0.6,
+    "oracle_accuracy": 0.74,
+    "selection_efficiency": 0.8108,
     "threshold": 0.5,
-    "coverage_at_threshold": 0.74,
-    "accuracy_at_threshold": 0.5946
+    "coverage_at_threshold": 0.98,
+    "accuracy_at_threshold": 0.6122,
+    "aurc": 0.2207
+  },
+  "summary": {
+    "verification": {
+      "distinguishing_found_rate": 0.7692,
+      "median_distinguishing_rows": 2.0,
+      "judge": {
+        "decisions": 50,
+        "pick": {
+          "n": 26,
+          "accuracy": 0.4231,
+          "with_example": 0.35,
+          "without_example": 0.6667
+        },
+        "verify": {
+          "n": 24,
+          "accuracy": 0.75,
+          "catches_wrong_rate": 0.2,
+          "false_alarm_rate": 0.1053
+        },
+        "self_preference": {
+          "comparable_decisions": 15,
+          "picks_own_model_rate": 0.6667,
+          "picks_own_when_wrong_rate": 0.5
+        }
+      }
+    },
+    "cost": {
+      "avg_llm_calls": 6.24,
+      "avg_prompt_tokens": 19780.76,
+      "avg_completion_tokens": 1167.74,
+      "latency_p50_ms": 31883.0,
+      "latency_p95_ms": 45361.5
+    }
   },
   "breakdown": [
-    ["Correct", 22],
-    ["Judge rescued a wrong majority", 1],
-    ["Every candidate wrote wrong SQL", 14],
-    ["Quota ran out before any answer", 10],
-    ["Judge overruled a correct majority", 2],
-    ["Judge picked the wrong option", 1]
+    [
+      "Correct",
+      30
+    ],
+    [
+      "Every candidate wrote wrong SQL",
+      13
+    ],
+    [
+      "Judge picked the wrong option",
+      6
+    ],
+    [
+      "Right answer was in the minority",
+      1
+    ]
   ]
 }

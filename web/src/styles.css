@@ -78,6 +78,9 @@ body { margin: 0; }
 .t2s .tag.k1 { background: var(--c2); color: var(--c2ink); border-style: dashed; }
 .t2s .tag.ok { background: var(--okbg); color: var(--ok); border-color: var(--ok); }
 .t2s .tag.warn { background: var(--warnbg); color: var(--warn); border-color: var(--warn); }
+/* numbers: the pixel font's 5/S and 7/1 look alike, so figures use the mono font */
+.t2s .num { font-family: var(--mono); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.t2s .tag.num { font-size: 12.5px; font-weight: 600; letter-spacing: 0; }
 .t2s .notice { font-family: var(--body); font-size: 14px; line-height: 1.45; padding: 8px 12px; border: 2px solid var(--warn); border-radius: 4px; background: var(--warnbg); color: var(--warn); }
 .t2s .muted { color: var(--muted); font-size: 13.5px; line-height: 1.45; }
 .t2s pre { margin: 0; font-family: var(--mono); font-size: 12.5px; line-height: 1.55; background: var(--code); border: 2px dashed var(--line); border-radius: 4px; padding: 10px; white-space: pre-wrap; word-break: break-word; color: var(--ink); }
@@ -116,6 +119,18 @@ body { margin: 0; }
 @keyframes t2s-blink { 0% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes t2s-grow { from { width: 0; } }
 @keyframes t2s-tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* phones */
+@media (max-width: 640px) {
+  .t2s { padding: 16px 12px 48px; }
+  .t2s .wrap, .t2s .stack { gap: 16px; }
+  .t2s .pad { padding: 12px; }
+  .t2s .decor { display: none; }            /* clouds and hearts would sit behind the title and cards */
+  .t2s .brand { font-size: 22px !important; }
+  .t2s header button { font-size: 15px; padding: 6px 12px; }
+  .t2s .hide-sm { display: none; }
+  .t2s .track { flex-basis: 120px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .t2s * { animation: none !important; }

@@ -29,7 +29,7 @@ export default function App() {
           <div className="row" style={{ gap: 12, alignItems: 'center', flex: '1 1 280px' }}>
             <Logo />
             <div>
-              <div className="px" style={{ fontSize: 26, fontWeight: 700, lineHeight: 1.1 }}>Verified Text-to-SQL</div>
+              <div className="px brand" style={{ fontSize: 26, fontWeight: 700, lineHeight: 1.1 }}>Verified Text-to-SQL</div>
               <div className="lab" style={{ marginTop: 2 }}>queries that check each other</div>
             </div>
           </div>
@@ -40,7 +40,7 @@ export default function App() {
           <button onClick={() => setTheme(theme === 'day' ? 'night' : 'day')} aria-label="Switch between day and night theme"
             style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <ThemeIcon theme={theme} />
-            {theme === 'day' ? 'Night' : 'Day'}
+            <span className="hide-sm">{theme === 'day' ? 'Night' : 'Day'}</span>
           </button>
         </header>
 

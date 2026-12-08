@@ -16,7 +16,7 @@ COPY t2s ./t2s
 COPY api ./api
 COPY eval ./eval
 COPY data/demo ./data/demo
-COPY config.example.toml ./config.toml
+COPY config.deploy.toml ./config.toml
 COPY --from=web /web/dist ./web/dist
 EXPOSE 8000
 CMD ["sh", "-c", "uvicorn api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

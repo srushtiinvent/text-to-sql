@@ -1,0 +1,101 @@
+# Configuration baked into the Docker image (see Dockerfile). Committed on purpose:
+# it holds no secrets — the gateway key comes from the GATEWAY_KEY environment variable.
+# Keep it in step with your local config.toml when you change models or limits.
+
+[gateway]
+url = "https://llm-gateway-vy5j.onrender.com"
+api_key_env = "GATEWAY_KEY"
+timeout_s = 90            # Render's free tier can take ~50s to wake from idle
+max_retries = 4
+# Global client-side pacing. Gemini allows 10/min and takes 4 of every 6 calls
+# (3 candidates + the judge), so ~12 keeps it just under. Drop to 10 if Gemini
+# requests start getting answered by another provider.
+requests_per_minute = 12
+
+[models]
+judge = "gemini-3.1-flash-lite"
+clarify = "gemini-3.1-flash-lite"
+embeddings = ""           # BM25 + the value index only; no embedding calls
+
+[generation]
+max_repairs = 2           # self-correction rounds after an execution error
+repair_empty_result = false
+max_tokens = 600          # SQL never needs more; smaller requests fit Groq's 8k/min budget
+
+# Five candidates across THREE model families, so agreement between them means
+# something. Diversity also comes from prompt style and temperature.
+[[generation.candidates]]
+model = "gemini-3.1-flash-lite"
+prompt = "direct"
+temperature = 0.0
+
+[[generation.candidates]]
+model = "openai/gpt-oss-20b"                      # Groq
+prompt = "plan"
+temperature = 0.0
+
+[[generation.candidates]]
+model = "nvidia/nemotron-3-ultra-550b-a55b:free"  # OpenRouter
+prompt = "decompose"
+temperature = 0.0
+
+[[generation.candidates]]
+model = "gemini-3.1-flash-lite"
+prompt = "direct"
+temperature = 0.7
+
+[[generation.candidates]]
+model = "gemini-3.1-flash-lite"
+prompt = "plan"
+temperature = 0.7
+
+[retrieval]
+full_schema_column_threshold = 60   # smaller schemas go into the prompt whole
+top_k_tables = 6
+max_columns_per_table = 40
+value_index_max_values_per_column = 5000
+value_index_max_value_length = 64
+value_match_threshold = 0.75
+use_embeddings = false
+
+[execution]
+timeout_s = 10
+row_limit = 10000
+preview_rows = 20
+
+[verify]
+distinguish = true
+judge = true
+judge_verify_single = true
+# The judge may change the answer only when the top two result clusters are within
+# this many votes. 0 = ties only, 1 = also 3-2, -1 = it can overrule any majority.
+# It cost 3 questions at -1 on the previous run; the ablation measures this.
+override_margin = 1
+sample_sizes = [8, 32, 128, 512, 2048]
+ddmin_budget = 250
+seed = 7
+judge_max_options = 4
+check_order_bias = false
+
+[confidence]
+threshold = 0.5
+weights_path = "confidence_weights.json"   # written by `python -m eval.calibrate`
+
+[eval]
+concurrency = 1           # one question at a time; the gateway pacing is the real limit
+
+[api]
+cors_origins = ["http://localhost:5173"]
+rate_limit_per_minute = 2 # per visitor IP on the public demo; raise while testing locally
+
+[databases.shop]
+dialect = "sqlite"
+path = "data/demo/databases/shop/shop.sqlite"
+description_dir = "data/demo/databases/shop/database_description"
+
+# Postgres version of the same demo data (docker compose up), read-only role.
+# [databases.shop_pg]
+# dialect = "postgres"
+# dsn_env = "SHOP_PG_DSN"
+
+# BIRD dev databases are registered automatically by the eval runner from --db-root.

@@ -6,9 +6,9 @@ const pct = (x) => (x === null || x === undefined ? '—' : `${(100 * x).toFixed
 function Bar({ label, value, main }) {
   return (
     <div className="row" style={{ gap: 10, alignItems: 'center' }}>
-      <span style={{ flex: '0 0 210px', fontWeight: 700, fontSize: 14.5 }}>{label}</span>
+      <span style={{ flex: '1 0 210px', maxWidth: 210, fontWeight: 700, fontSize: 14.5 }}>{label}</span>
       <div className="track"><div className={`fill${main ? '' : ' alt'}`} style={{ width: `${Math.round(100 * (value || 0))}%` }} /></div>
-      <span className="px" style={{ flex: '0 0 64px', fontSize: 18, fontWeight: 700 }}>{pct(value)}</span>
+      <span className="num" style={{ flex: '0 0 72px', fontSize: 18, textAlign: 'right' }}>{pct(value)}</span>
     </div>
   )
 }
@@ -53,7 +53,7 @@ export default function Evaluation() {
   return (
     <main className="stack">
       <section className="win pop" aria-label="Benchmark headline">
-        <div className="bar"><span>scoreboard · {run.name} · {h.questions} questions</span><span className="dots" aria-hidden="true"><i /><i /><i /></span></div>
+        <div className="bar"><span>scoreboard · <span className="num">{run.name}</span> · <span className="num">{h.questions}</span> questions</span><span className="dots" aria-hidden="true"><i /><i /><i /></span></div>
         <div className="pad" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {runs && runs.length > 1 ? (
             <label style={{ maxWidth: 320 }}>
@@ -76,11 +76,11 @@ export default function Evaluation() {
           <div className="bar"><span>knows when it is unsure</span></div>
           <div className="pad row" style={{ gap: 16 }}>
             <div style={{ flex: '1 1 120px' }}>
-              <div className="px" style={{ fontSize: 44, fontWeight: 700, lineHeight: 1 }}>{pct(h.execution_accuracy)}</div>
+              <div className="num" style={{ fontSize: 42, lineHeight: 1 }}>{pct(h.execution_accuracy)}</div>
               <div style={{ fontSize: 14, marginTop: 6 }}>accuracy when it answers every question</div>
             </div>
             <div style={{ flex: '1 1 120px' }}>
-              <div className="px" style={{ fontSize: 44, fontWeight: 700, lineHeight: 1, color: 'var(--ok)' }}>{pct(h.accuracy_at_threshold)}</div>
+              <div className="num" style={{ fontSize: 42, lineHeight: 1, color: 'var(--ok)' }}>{pct(h.accuracy_at_threshold)}</div>
               <div style={{ fontSize: 14, marginTop: 6 }}>accuracy when it answers only the {pct(h.coverage_at_threshold)} it is most confident about</div>
             </div>
           </div>
@@ -99,12 +99,12 @@ export default function Evaluation() {
         <section className="win pop" aria-label="Judge and cost">
           <div className="bar"><span>the judge, measured</span></div>
           <div className="pad row" style={{ gap: 6 }}>
-            {judge?.pick?.n ? <span className="tag">picks correctly: {pct(judge.pick.accuracy)} of {judge.pick.n}</span> : null}
-            {judge?.verify?.n ? <span className="tag">false alarms: {pct(judge.verify.false_alarm_rate)}</span> : null}
-            {judge?.verify?.n ? <span className="tag">catches wrong answers: {pct(judge.verify.catches_wrong_rate)}</span> : null}
-            {judge?.self_preference?.comparable_decisions ? <span className="tag">picks its own model: {pct(judge.self_preference.picks_own_model_rate)}</span> : null}
-            {cost ? <span className="tag">{cost.avg_llm_calls} model calls per question</span> : null}
-            {cost ? <span className="tag">p50 {(cost.latency_p50_ms / 1000).toFixed(1)} s</span> : null}
+            {judge?.pick?.n ? <span className="tag num">picks correctly: {pct(judge.pick.accuracy)} of {judge.pick.n}</span> : null}
+            {judge?.verify?.n ? <span className="tag num">false alarms: {pct(judge.verify.false_alarm_rate)}</span> : null}
+            {judge?.verify?.n ? <span className="tag num">catches wrong answers: {pct(judge.verify.catches_wrong_rate)}</span> : null}
+            {judge?.self_preference?.comparable_decisions ? <span className="tag num">picks its own model: {pct(judge.self_preference.picks_own_model_rate)}</span> : null}
+            {cost ? <span className="tag num">{cost.avg_llm_calls} model calls per question</span> : null}
+            {cost ? <span className="tag num">p50 {(cost.latency_p50_ms / 1000).toFixed(1)} s</span> : null}
           </div>
         </section>
       ) : null}

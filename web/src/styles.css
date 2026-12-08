@@ -44,6 +44,9 @@ body { margin: 0; }
 .t2s .only-night, .t2s.night .only-day { display: none; }
 .t2s.night .only-night { display: inline-block; }
 .t2s a { color: inherit; }
+.t2s a.link { font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 3px; display: inline-block; padding: 8px 2px; }
+.t2s a.link:hover { color: var(--ink); text-decoration-style: dashed; }
+.t2s a.link:focus-visible { outline: 3px dashed var(--ink); outline-offset: 2px; }
 .t2s .px { font-family: var(--px); }
 .t2s .wrap { position: relative; max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
 .t2s .stack { display: flex; flex-direction: column; gap: 22px; }

@@ -52,7 +52,9 @@ export default function App() {
 
         {tab === 'ask' ? <Ask /> : <Evaluation />}
 
-        <footer className="muted" style={{ textAlign: 'center' }}>Runs on my LLM Gateway</footer>
+        <footer className="muted" style={{ textAlign: 'center' }}>
+          Runs on my <a className="link" href="https://llm-gateway-vy5j.onrender.com/" target="_blank" rel="noopener noreferrer">LLM Gateway</a>
+        </footer>
       </div>
     </div>
   )

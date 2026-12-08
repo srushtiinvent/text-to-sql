@@ -15,24 +15,22 @@ Q: Which customers spent more than 10,000 last month?
 
 ## Results
 
-> Fill this in from `runs/<name>/report.md` after your BIRD run. Report holdout numbers for the confidence threshold (see `eval/calibrate.py`).
+Preliminary run on a 50-question, difficulty-stratified sample of BIRD dev (`runs/dev50`). With n=50, each number is uncertain by roughly ±7 points.
 
-| Method (BIRD dev, n=…) | Execution accuracy |
+| Method (BIRD dev, n=50) | Execution accuracy |
 |---|---|
-| First candidate only | … |
-| Majority vote over result clusters | … |
-| **Verified pipeline** | **…** |
-| Oracle (any candidate correct) | … |
+| First candidate only | 58.0% |
+| Majority vote over result clusters | 60.0% |
+| **Verified pipeline** | **60.0%** |
+| Oracle (any candidate correct) | 74.0% |
 
-| Component removed | Δ accuracy |
-|---|---|
-| Judge (majority vote only) | … |
-| Distinguishing example (judge sees raw outputs) | … |
-| Self-repair | … |
-| Value hints | … |
-| Schema retrieval | … |
+By difficulty, the verified pipeline scores 70% on simple questions (n=30), 47% on moderate (n=15) and 40% on challenging (n=5).
 
-At threshold … the system answers …% of questions with …% accuracy (holdout).
+On this run the judge did not yet beat majority vote: it picked correctly in 42% of 26 disagreements, and 6 questions were lost because it chose the wrong cluster when a right one existed. The gap between the pipeline (60%) and the oracle (74%) is the headroom better selection can recover.
+
+At confidence threshold 0.5 the system answered 98% of questions, with 61.2% accuracy on those. The confidence weights are not yet calibrated on a held-out split (`eval/calibrate.py`), so treat this as in-sample.
+
+Ablations (accuracy with each component removed) have not been run yet: `python -m eval.ablate --dataset bird/dev.json --db-root bird/dev_databases --limit 200`.
 
 ## How it works
 

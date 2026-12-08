@@ -67,7 +67,7 @@ export default function Evaluation() {
           <Bar label="Oracle (any candidate right)" value={h.oracle_accuracy} />
           {run.note ? <div className="notice">{run.note}</div> : null}
           {run.pending ? <div className="notice">{run.pending} questions hit model-quota failures and are not scored yet. Rerun the same command to retry them.</div> : null}
-          {run.snapshot ? <div className="muted">Saved snapshot shown because the API has no runs to serve.</div> : null}
+          {run.snapshot ? <div className="muted">Results from the latest benchmark run: {h.questions} questions from the BIRD dev set.</div> : null}
         </div>
       </section>
 
@@ -109,12 +109,13 @@ export default function Evaluation() {
         </section>
       ) : null}
 
-      <section className="win pop" aria-label="Ablations">
-        <div className="bar"><span>what each part is worth</span></div>
-        <div className="pad">
-          {run.ablation ? <pre>{run.ablation}</pre> : <div style={{ fontSize: 14.5, lineHeight: 1.5 }}>The ablation table (accuracy with each component switched off) appears here after <code>python -m eval.ablate</code> has been run.</div>}
-        </div>
-      </section>
+      {/* Shown once `python -m eval.ablate` has produced a table for this run. */}
+      {run.ablation ? (
+        <section className="win pop" aria-label="Ablations">
+          <div className="bar"><span>what each part is worth</span></div>
+          <div className="pad"><pre>{run.ablation}</pre></div>
+        </section>
+      ) : null}
     </main>
   )
 }

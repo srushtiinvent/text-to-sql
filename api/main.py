@@ -60,9 +60,11 @@ _hits: dict[str, deque] = defaultdict(deque)
 
 
 def _client_ip(request: Request) -> str:
-    # Behind Render/other proxies the client IP is the first X-Forwarded-For entry.
-    fwd = request.headers.get("x-forwarded-for", "")
-    return fwd.split(",")[0].strip() if fwd else (request.client.host if request.client else "?")
+    # Hosts like Cloud Run and Render append the address they saw to X-Forwarded-For, so
+    # the LAST entry is the real client. Earlier entries come from the client itself and
+    # can be faked to dodge the rate limit, so they are ignored.
+    fwd = [p.strip() for p in request.headers.get("x-forwarded-for", "").split(",") if p.strip()]
+    return fwd[-1] if fwd else (request.client.host if request.client else "?")
 
 
 def rate_limit(request: Request) -> None:

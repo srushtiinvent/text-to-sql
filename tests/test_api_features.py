@@ -113,3 +113,7 @@ def test_preview_of_an_upload_until_it_is_deleted(client):
     client.delete(f"/api/uploads/{up['id']}")
     r = client.get(f"/api/databases/{up['id']}/preview")
     assert r.status_code == 404 and r.json()["detail"]["code"] == "upload_expired"
+
+
+def test_uptime_monitors_can_use_head(client):
+    assert client.head("/api/health").status_code == 200

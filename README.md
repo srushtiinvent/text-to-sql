@@ -1,7 +1,8 @@
 # Verified Text-to-SQL
 
 [![tests](https://github.com/srushtiinvent/text-to-sql/actions/workflows/ci.yml/badge.svg)](https://github.com/srushtiinvent/text-to-sql/actions/workflows/ci.yml)
-<!-- LIVE-DEMO: replace this comment with:  **Live demo:** https://<your-service>.onrender.com (first load can take ~1 minute while the free server wakes up) -->
+
+**Live demo:** https://text-to-sql-4bpy.onrender.com (the first load can take about a minute while the free server wakes up)
 
 ![A question going through the pipeline: 5 candidate queries, grouped by their results, a tiny example that tells the groups apart, the judge's decision, and the final answer with confidence](docs/img/demo.gif)
 

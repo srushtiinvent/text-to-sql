@@ -174,7 +174,7 @@ def _listed():
     return {n: s for n, s in cfg.databases.items() if not UploadStore.is_upload(n)}
 
 
-@app.get("/api/health")
+@app.api_route("/api/health", methods=["GET", "HEAD"])  # HEAD: uptime monitors
 async def health():
     return {"ok": True, "databases": list(_listed())}
 
@@ -421,7 +421,7 @@ def _run_dir(name: str) -> Path:
 if WEB_DIST.is_dir():
     app.mount("/assets", StaticFiles(directory=WEB_DIST / "assets"), name="assets")
 
-    @app.get("/{path:path}")
+    @app.api_route("/{path:path}", methods=["GET", "HEAD"])  # HEAD: uptime monitors
     async def spa(path: str):
         f = (WEB_DIST / path).resolve()
         inside = WEB_DIST.resolve() in f.parents

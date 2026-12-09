@@ -33,6 +33,8 @@ By difficulty, the verified pipeline scores 70% on simple questions (n=30), 47% 
 
 On this run the judge did not yet beat majority vote: it picked correctly in 42% of 26 disagreements, and 6 questions were lost because it chose the wrong cluster when a right one existed. The gap between the pipeline (60%) and the oracle (74%) is the headroom better selection can recover.
 
+**Follow-up experiment: letting the judge choose among up to 4 groups instead of the top 2** (`runs/dev50_multi`, same 50 questions). Accuracy stayed at 60%, with exactly the same 30 questions right; no question was gained or lost. The candidates found a correct query less often this time (oracle 66% vs 74%, on 4 simple questions), so the run doesn't show whether wider choice helps. It did surface a more useful signal: when picking between disagreeing groups, the judge was right 35% of the time with the distinguishing example and 67% without it (n=17 vs 3). That is too few to conclude from, but it makes the judge prompt the next thing to test.
+
 At confidence threshold 0.5 the system answered 98% of questions, with 61.2% accuracy on those. The confidence weights are not yet calibrated on a held-out split (`eval/calibrate.py`), so treat this as in-sample.
 
 Ablations (accuracy with each component removed) have not been run yet: `python -m eval.ablate --dataset bird/dev.json --db-root bird/dev_databases --limit 200`.

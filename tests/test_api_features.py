@@ -94,3 +94,22 @@ def test_upload_rejections(client):
     big = b"a\n" + b"1\n" * (6 * 1024 * 1024)
     r = client.post("/api/uploads", content=big, headers={"X-Filename": "big.csv"})
     assert r.status_code == 413
+
+
+def test_preview_shows_columns_and_first_rows(client):
+    r = client.get("/api/databases/shop/preview?rows=3")
+    assert r.status_code == 200, r.text
+    tables = {t["name"]: t for t in r.json()["tables"]}
+    cust = tables["customers"]
+    assert cust["row_count"] == 200 and len(cust["sample"]["rows"]) == 3
+    assert cust["sample"]["columns"][:2] == ["customer_id", "name"]
+    assert client.get("/api/databases/nope/preview").status_code == 404
+
+
+def test_preview_of_an_upload_until_it_is_deleted(client):
+    up = client.post("/api/uploads", content=b"name,dept\nAsha,HR\nRavi,IT\n", headers={"X-Filename": "staff.csv"}).json()
+    r = client.get(f"/api/databases/{up['id']}/preview")
+    assert r.json()["tables"][0]["sample"]["rows"] == [["Asha", "HR"], ["Ravi", "IT"]]
+    client.delete(f"/api/uploads/{up['id']}")
+    r = client.get(f"/api/databases/{up['id']}/preview")
+    assert r.status_code == 404 and r.json()["detail"]["code"] == "upload_expired"

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { askStream, getJSON } from './api.js'
 import KeyGuide from './KeyGuide.jsx'
+import DataPreview from './DataPreview.jsx'
 import { loadKeys } from './keys.js'
+import { ABOUT, questionsFor } from './samples.js'
 import Trace from './Trace.jsx'
 import UploadPanel from './UploadPanel.jsx'
 
@@ -112,6 +114,14 @@ export default function Ask() {
   }
 
   const example = examples[picked]
+  const onUploadDb = Boolean(upload && database === upload.id)
+  const starters = onUploadDb ? questionsFor(upload.tables) : (ABOUT[database]?.questions || [])
+  const dbLabel = onUploadDb ? 'your data' : `the ${database} database`
+
+  function pickStarter(q) {
+    setQuestion(q)
+    setTimeout(() => document.getElementById('ask-question')?.focus(), 0)
+  }
   const shown = mode === 'examples' ? (example ? reveal(example, stage) : null) : live
   const replaying = mode === 'examples' && example && stage < 6
 
@@ -138,6 +148,7 @@ export default function Ask() {
               </div>
               {example?.sample ? <div className="muted">Sample trace on the demo shop database, recorded with scripted model replies. Replays instantly and uses no model quota.</div> : null}
               {example?.evidence ? <div className="muted">Hint given with the question: {example.evidence}</div> : null}
+              <DataPreview database={example?.database || 'shop'} label={`the ${example?.database || 'shop'} database`} />
               <div className="row" style={{ alignItems: 'center' }}>
                 <button className="go" onClick={play}>Replay <span aria-hidden="true">▶</span></button>
                 {replaying ? <span className="px muted" role="status" style={{ fontSize: 15 }}>{STATUS[Math.min(stage, 5)]}<span className="blink">_</span></span> : null}
@@ -175,10 +186,19 @@ export default function Ask() {
                 </label>
                 <label style={{ flex: '1 1 420px' }}>
                   <span className="lab">Question</span>
-                  <input type="text" value={question} maxLength={500} placeholder={upload && database === upload.id ? `e.g. How many rows are in ${upload.tables[0]?.name}?` : "Which city has the most Corporate customers?"}
+                  <input id="ask-question" type="text" value={question} maxLength={500} placeholder={onUploadDb ? `e.g. How many rows are in ${upload.tables[0]?.name}?` : "Which city has the most Corporate customers?"}
                     onChange={(e) => setQuestion(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') runLive() }} />
                 </label>
               </div>
+              {starters.length ? (
+                <div className="starters">
+                  <span className="muted">Not sure what to ask? Click one to try it{onUploadDb ? ' (these are guesses from your column names)' : ''}:</span>
+                  <div className="row">
+                    {starters.map((q) => <button key={q} className="starter" onClick={() => pickStarter(q)}>{q}</button>)}
+                  </div>
+                </div>
+              ) : null}
+              <DataPreview database={database} label={dbLabel} />
               <div className="row" style={{ alignItems: 'end' }}>
                 <label style={{ flex: '1 1 420px' }}>
                   <span className="lab">Hint (optional)</span>

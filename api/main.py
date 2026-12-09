@@ -44,6 +44,7 @@ from t2s.byok import clean_keys, plan_for_keys
 from t2s.config import DatabaseSpec, load_config
 from t2s.llm import GatewayLLM
 from t2s.pipeline import Pipeline, public_trace
+from t2s.schema import quote_ident
 from t2s.uploads import UploadError, UploadStore
 
 CONFIG_PATH = os.environ.get("T2S_CONFIG", "config.toml")
@@ -195,6 +196,34 @@ async def schema(name: str):
     except KeyError:
         raise HTTPException(404, f"unknown database: {name}")
     return ctx.schema.to_dict()
+
+
+def _cell(v):
+    if isinstance(v, (bytes, bytearray, memoryview)):
+        return f"<{len(bytes(v))} bytes>"
+    if isinstance(v, str) and len(v) > 80:
+        return v[:77] + "..."
+    return v if v is None or isinstance(v, (int, float, str, bool)) else str(v)
+
+
+@app.get("/api/databases/{name}/preview")
+async def preview(name: str, request: Request, rows: int = 5):
+    """Tables, columns and a few rows, so a visitor can see what they can ask about."""
+    rate_limit(request, 30, bucket="preview:")
+    _check_db(name)
+    try:
+        ctx = await state["pipeline"].context(name)
+    except KeyError:
+        raise HTTPException(404, f"unknown database: {name}")
+    n = max(1, min(int(rows), 10))
+    out = ctx.schema.to_dict()
+    for t in out["tables"]:
+        try:
+            rs = await asyncio.to_thread(ctx.executor.run, f"SELECT * FROM {quote_ident(t['name'])} LIMIT {n}")
+            t["sample"] = {"columns": rs.columns, "rows": [[_cell(v) for v in r] for r in rs.rows]}
+        except Exception:
+            t["sample"] = None
+    return out
 
 
 @app.post("/api/ask")

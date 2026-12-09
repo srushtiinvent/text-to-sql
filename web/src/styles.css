@@ -76,7 +76,11 @@ body { margin: 0; }
 
 /* small parts */
 .t2s .lab { font-family: var(--px); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.t2s .tag { font-family: var(--px); font-size: 13px; font-weight: 600; padding: 2px 8px; border: 2px solid var(--line); border-radius: 4px; display: inline-block; }
+/* Tags and letters use the body font: the pixel font made "group 1" and A–E hard to read. */
+.t2s .tag { font-family: var(--body); font-size: 13.5px; font-weight: 800; letter-spacing: .01em; padding: 2px 9px; border: 2px solid var(--line); border-radius: 4px; display: inline-block; line-height: 1.5; }
+.t2s .legend { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; padding-bottom: 4px; }
+.t2s .legend .tag { margin-right: 6px; font-size: 12px; padding: 0 7px; }
+.t2s .letter { font-family: var(--body); font-weight: 800; font-size: 18px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 2px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); flex: 0 0 auto; }
 .t2s .tag.k0 { background: var(--c1); color: var(--c1ink); }
 .t2s .tag.k1 { background: var(--c2); color: var(--c2ink); border-style: dashed; }
 .t2s .tag.ok { background: var(--okbg); color: var(--ok); border-color: var(--ok); }
@@ -160,3 +164,17 @@ body { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   .t2s * { animation: none !important; }
 }
+
+/* "What's in this data?" preview and starter questions */
+.t2s .preview { display: flex; flex-direction: column; gap: 10px; }
+.t2s button.toggle { align-self: flex-start; font-family: var(--body); font-weight: 800; font-size: 15px; min-height: 40px; padding: 6px 14px; }
+.t2s .previewbody { display: flex; flex-direction: column; gap: 12px; padding: 14px; }
+.t2s .facts { margin: 0; padding-left: 20px; font-size: 14.5px; line-height: 1.55; }
+.t2s button.tabbtn { font-family: var(--mono); font-weight: 600; font-size: 13.5px; min-height: 36px; padding: 4px 12px; box-shadow: 2px 2px 0 var(--shadow); }
+.t2s button.tabbtn .num { font-weight: 500; opacity: .8; }
+.t2s .cols { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.6; columns: 2 260px; column-gap: 24px; }
+.t2s .cols li { break-inside: avoid; }
+.t2s .cols .mono { font-weight: 700; font-size: 13px; }
+.t2s .starters { display: flex; flex-direction: column; gap: 8px; }
+.t2s .starters .row { gap: 8px; }
+.t2s button.starter { font-family: var(--body); font-weight: 700; font-size: 14px; text-align: left; min-height: 38px; padding: 6px 12px; box-shadow: 2px 2px 0 var(--shadow); flex: 0 1 auto; }

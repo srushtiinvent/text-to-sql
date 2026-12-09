@@ -29,6 +29,15 @@ _ALLOWED_ACTIONS = {
 _DENIED_FUNCTIONS = {"load_extension", "readfile", "writefile", "edit", "fts3_tokenizer"}
 
 
+def _harden(conn: sqlite3.Connection) -> None:
+    """Databases can come from visitors. With trusted_schema off, views and triggers
+    stored in the file cannot call functions that have side effects."""
+    try:
+        conn.execute("PRAGMA trusted_schema = OFF")
+    except sqlite3.DatabaseError:
+        pass
+
+
 def _authorizer(action, arg1, arg2, dbname, source):
     if action not in _ALLOWED_ACTIONS:
         return sqlite3.SQLITE_DENY
@@ -94,6 +103,7 @@ class SQLiteExecutor:
         if conn is None:
             conn = sqlite3.connect(f"file:{self.path.as_posix()}?mode=ro", uri=True,
                                    check_same_thread=False)
+            _harden(conn)
             conn.text_factory = lambda b: b.decode("utf-8", errors="replace")
             self._local.conn = conn
         return conn
@@ -107,4 +117,6 @@ class SQLiteExecutor:
 
     def connect_raw(self) -> sqlite3.Connection:
         """A fresh read-only connection (used by the distinguisher to copy sample rows)."""
-        return sqlite3.connect(f"file:{self.path.as_posix()}?mode=ro", uri=True)
+        conn = sqlite3.connect(f"file:{self.path.as_posix()}?mode=ro", uri=True)
+        _harden(conn)
+        return conn

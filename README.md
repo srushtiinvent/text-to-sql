@@ -83,6 +83,15 @@ curl -s localhost:8000/api/ask -H 'content-type: application/json' \
 
 **Postgres demo:** `docker compose up` starts Postgres with the demo data and a read-only role, plus the API. Inside Docker, set `[gateway] url = "http://host.docker.internal:<port>"` to reach a gateway running on your machine.
 
+## Your own data and your own key
+
+On the Live tab, visitors can:
+
+- **Upload a CSV, Excel or SQLite file** (up to 10 MB). It becomes a private, temporary, read-only SQLite database under an unguessable id, never listed, and deleted after 60 minutes or on restart. CSV and Excel are copied into a database built by the server; SQLite files are accepted only without triggers or virtual tables and are opened read-only with `trusted_schema` off. Code: `t2s/uploads.py`.
+- **Ask 3 free live questions a day** on the site's gateway key, then follow a step-by-step guide to add their own free Gemini key (optionally Groq or OpenRouter). Keys stay in the browser, travel as `X-Provider-Key-*` headers with that visitor's questions only, and are never stored. Candidates whose provider the visitor has no key for are moved to one they have, so their questions never fall back to the site's quota. Code: `t2s/byok.py`.
+
+Limits live in `[api]` and `[uploads]` in the config. The Privacy page (`web/src/Privacy.jsx`) describes exactly this behaviour; keep it in step when changing it.
+
 ## Evaluation
 
 ```bash

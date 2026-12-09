@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Ask from './Ask.jsx'
 import Evaluation from './Evaluation.jsx'
+import Privacy from './Privacy.jsx'
 import Decor, { Logo, ThemeIcon } from './Decor.jsx'
 
 const TICKER = ['5 candidates per question', 'grouped by what they return', 'a tiny example settles disagreements', 'asks instead of guessing when unsure', 'read-only by construction']
@@ -13,9 +14,24 @@ function initialTheme() {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'night' : 'day'
 }
 
+// Pages are addressed by the URL hash (#eval, #privacy) so links like "Privacy" work anywhere.
+const TABS = { '': 'ask', '#ask': 'ask', '#eval': 'eval', '#privacy': 'privacy' }
+const tabFromHash = () => TABS[window.location.hash] || 'ask'
+
 export default function App() {
   const [theme, setTheme] = useState(initialTheme)
-  const [tab, setTab] = useState('ask')
+  const [tab, setTabState] = useState(tabFromHash)
+
+  useEffect(() => {
+    const onHash = () => { setTabState(tabFromHash()); window.scrollTo(0, 0) }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  function setTab(t) {
+    window.location.hash = t === 'ask' ? '' : t
+    setTabState(t)
+  }
 
   useEffect(() => {
     try { localStorage.setItem('t2s-theme', theme) } catch { /* storage unavailable */ }
@@ -50,10 +66,15 @@ export default function App() {
           </div>
         </div>
 
-        {tab === 'ask' ? <Ask /> : <Evaluation />}
+        {/* Ask stays mounted so a typed question, saved key or upload survives a visit to another page. */}
+        <div hidden={tab !== 'ask'}><Ask /></div>
+        {tab === 'eval' ? <Evaluation /> : null}
+        {tab === 'privacy' ? <Privacy /> : null}
 
         <footer className="muted" style={{ textAlign: 'center' }}>
           Runs on my <a className="link" href="https://llm-gateway-vy5j.onrender.com/" target="_blank" rel="noopener noreferrer">LLM Gateway</a>
+          <span aria-hidden="true"> · </span>
+          <a className="link" href="#privacy">Privacy</a>
         </footer>
       </div>
     </div>

@@ -90,6 +90,17 @@ concurrency = 4      # questions in flight; keep low on free tiers
 [api]
 cors_origins = ["http://localhost:5173"]
 rate_limit_per_minute = 10   # per client IP; protects your gateway key on a public demo
+free_questions_per_day = 3       # live questions per visitor per day on the site's key; then "add your own key"
+own_key_rate_limit_per_minute = 6  # visitors using their own key spend their own quota
+
+[uploads]
+# Visitors' own CSV / Excel / SQLite files become a private temporary database.
+max_mb = 10
+ttl_minutes = 60
+max_tables = 10
+max_rows_per_table = 200000
+max_active = 100
+per_ip_per_hour = 10
 
 [databases.shop]
 dialect = "sqlite"

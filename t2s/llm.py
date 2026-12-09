@@ -51,6 +51,27 @@ class LLM(Protocol):
     async def embed(self, texts: list[str], model: str) -> list[list[float]]: ...
 
 
+class GatewayError(RuntimeError):
+    """The gateway answered with an error. `code` is its machine-readable reason, if any
+    (e.g. own_keys_required, free_flights_used, no_provider_available)."""
+
+    def __init__(self, status: int, code: str, message: str):
+        super().__init__(f"gateway {status} {code or ''}: {message}".replace("  ", " "))
+        self.status, self.code, self.message = status, code, message
+
+
+# Header names the gateway reads a visitor's own provider keys from (see its Keys page).
+PROVIDER_KEY_HEADERS = {
+    "gemini": "X-Provider-Key-Gemini",
+    "groq": "X-Provider-Key-Groq",
+    "openrouter": "X-Provider-Key-Openrouter",
+}
+
+
+def provider_key_headers(keys: dict[str, str]) -> dict[str, str]:
+    return {PROVIDER_KEY_HEADERS[p]: k for p, k in keys.items() if p in PROVIDER_KEY_HEADERS and k}
+
+
 class GatewayLLM:
     """OpenAI-format client for the LLM Gateway."""
 
@@ -72,10 +93,23 @@ class GatewayLLM:
         self._httpx = httpx
         self.max_retries = max_retries
 
-    async def chat(self, messages, model, temperature=0.0, max_tokens=1024, tag=""):
+    def with_provider_keys(self, keys: dict[str, str]) -> "KeyedGateway":
+        """A view of this client that sends a visitor's own provider keys with every call."""
+        return KeyedGateway(self, provider_key_headers(keys))
+
+    async def check_provider_keys(self, keys: dict[str, str]) -> dict:
+        """Ask the gateway whether each key works (POST /v1/byok/check). Never stores them."""
+        resp = await self._client.post("/v1/byok/check", headers=provider_key_headers(keys),
+                                       timeout=30)
+        if resp.status_code >= 400:
+            raise _gateway_error(resp)
+        return (resp.json() or {}).get("results") or {}
+
+    async def chat(self, messages, model, temperature=0.0, max_tokens=1024, tag="",
+                   _headers: dict | None = None):
         body = {"model": model, "messages": messages, "temperature": temperature,
                 "max_tokens": max_tokens}
-        data = await self._post("/v1/chat/completions", body)
+        data = await self._post("/v1/chat/completions", body, _headers)
         usage = data.get("usage") or {}
         return LLMResponse(
             text=data["choices"][0]["message"].get("content") or "",
@@ -101,18 +135,21 @@ class GatewayLLM:
                     return
                 await asyncio.sleep(60 - (now - self._sent[0]) + 0.05)
 
-    async def _post(self, path: str, body: dict) -> dict:
+    async def _post(self, path: str, body: dict, headers: dict | None = None) -> dict:
         last_exc: Exception | None = None
         for attempt in range(self.max_retries + 1):
-            await self._pace()
+            if not headers:  # pacing protects the site's quota; visitor keys spend their own
+                await self._pace()
             start = time.perf_counter()
             try:
-                resp = await self._client.post(path, json=body)
-                if resp.status_code in (429, 502, 503, 504) and attempt < self.max_retries:
+                resp = await self._client.post(path, json=body, headers=headers)
+                if resp.status_code in (429, 502, 503, 504) and attempt < self.max_retries \
+                        and _error_code(resp) not in _FINAL_CODES:
                     retry_after = float(resp.headers.get("retry-after", 2 ** attempt))
                     await asyncio.sleep(min(retry_after, 30))
                     continue
-                resp.raise_for_status()
+                if resp.status_code >= 400:
+                    raise _gateway_error(resp)
                 data = resp.json()
                 data["_latency_ms"] = (time.perf_counter() - start) * 1000
                 return data
@@ -123,6 +160,45 @@ class GatewayLLM:
 
     async def aclose(self) -> None:
         await self._client.aclose()
+
+
+# Errors that waiting will not fix today, so retrying only burns time.
+_FINAL_CODES = {"own_keys_required", "free_flights_used", "signup_limit", "quota_exhausted"}
+
+
+def _error_code(resp) -> str:
+    try:
+        err = (resp.json() or {}).get("error") or {}
+        return str(err.get("code") or "") if isinstance(err, dict) else ""
+    except Exception:
+        return ""
+
+
+def _gateway_error(resp) -> GatewayError:
+    message = resp.reason_phrase or "error"
+    try:
+        err = (resp.json() or {}).get("error")
+        if isinstance(err, dict):
+            message = str(err.get("message") or message)
+        elif err:
+            message = str(err)
+    except Exception:
+        pass
+    return GatewayError(resp.status_code, _error_code(resp), message[:300])
+
+
+class KeyedGateway:
+    """Sends a visitor's own provider keys with each call; shares the main client's connection."""
+
+    def __init__(self, inner: GatewayLLM, headers: dict[str, str]):
+        self.inner, self.headers = inner, headers
+
+    async def chat(self, messages, model, temperature=0.0, max_tokens=1024, tag=""):
+        return await self.inner.chat(messages, model, temperature, max_tokens, tag,
+                                     _headers=self.headers)
+
+    async def embed(self, texts, model):
+        return await self.inner.embed(texts, model)
 
 
 Responder = Callable[[list[dict], str, float, str], str]

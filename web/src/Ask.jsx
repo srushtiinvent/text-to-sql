@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { askStream, getJSON } from './api.js'
+import KeyGuide from './KeyGuide.jsx'
+import { loadKeys } from './keys.js'
 import Trace from './Trace.jsx'
+import UploadPanel from './UploadPanel.jsx'
 
 // Recorded examples are revealed step by step so the page shows how an answer is reached.
 const STEPS = ['retrieval', 'candidates', 'clusters', 'distinguishing', 'judge', 'confidence']
@@ -27,8 +30,26 @@ export default function Ask() {
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
+  const [keys, setKeys] = useState(loadKeys)       // visitor's own provider keys (browser only)
+  const [quota, setQuota] = useState(null)         // {free_per_day, free_left, ...}
+  const [upload, setUpload] = useState(null)       // visitor's uploaded data, if any
+  const [guide, setGuide] = useState(null)         // why the key guide is open, or null
   const timer = useRef(null)
   const abort = useRef(null)
+  const guideRef = useRef(null)
+  const ownKey = Object.keys(keys).length > 0
+
+  const refreshQuota = () => getJSON('/api/quota').then(setQuota).catch(() => {})
+
+  function openGuide(reason) {
+    setGuide(reason)
+    setTimeout(() => guideRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
+  }
+
+  function onUpload(u) {
+    setUpload(u)
+    setDatabase(u ? u.id : (databases[0]?.name || 'shop'))
+  }
 
   useEffect(() => {
     getJSON('/examples.json').then(setExamples).catch(() => setExamples([]))
@@ -39,6 +60,7 @@ export default function Ask() {
         if (ok.length && !ok.some((d) => d.name === 'shop')) setDatabase(ok[0].name)
       })
       .catch(() => setDatabases([]))
+    refreshQuota()
     return () => { clearInterval(timer.current); abort.current?.abort() }
   }, [])
 
@@ -62,8 +84,10 @@ export default function Ask() {
     abort.current = new AbortController()
     setBusy(true); setError(''); setLive({}); setStatus(STATUS[0])
     try {
-      await askStream({ database, question: question.trim(), evidence }, (kind, data) => {
+      await askStream({ database, question: question.trim(), evidence, keys }, (kind, data) => {
         if (kind === 'error') { setError(data.message); return }
+        if (kind === 'need_key') { setLive(null); openGuide(data.reason); return }
+        if (kind === 'upload_expired') { onUpload(null); setLive(null); setError(data.message); return }
         if (kind === 'retrieval') { setLive((t) => ({ ...t, retrieval: data })); setStatus(STATUS[1]) }
         else if (kind === 'candidate') setLive((t) => ({ ...t, candidates: [...(t.candidates || []), data].sort((a, b) => a.id - b.id) }))
         else if (kind === 'clusters') {
@@ -83,6 +107,7 @@ export default function Ask() {
       if (e.name !== 'AbortError') setError('Could not reach the server. The recorded examples keep working.')
     } finally {
       setBusy(false); setStatus('')
+      if (!ownKey) refreshQuota()
     }
   }
 
@@ -98,7 +123,7 @@ export default function Ask() {
           <div className="row" style={{ gap: 8, alignItems: 'center' }}>
             <button className={mode === 'examples' ? 'on' : ''} onClick={() => setMode('examples')}>Recorded examples</button>
             <button className={mode === 'live' ? 'on' : ''} onClick={() => setMode('live')}>Live</button>
-            <span className="tag" style={{ marginLeft: 'auto' }}>database: {mode === 'examples' ? (example?.database || 'shop') : database}</span>
+            <span className="tag" style={{ marginLeft: 'auto' }}>database: {mode === 'examples' ? (example?.database || 'shop') : (upload && database === upload.id ? 'your data' : database)}</span>
           </div>
 
           {mode === 'examples' ? (
@@ -120,19 +145,37 @@ export default function Ask() {
             </>
           ) : (
             <>
-              <div className="notice">
-                Live questions use today's free model quota (about six model calls each). When it runs out, the recorded examples keep working.
+              <div className="row keyrow" style={{ alignItems: 'center', gap: 10 }}>
+                {ownKey ? (
+                  <>
+                    <span className="tag ok">Using your own key</span>
+                    <span className="muted" style={{ flex: '1 1 200px' }}>No daily limit from this site.</span>
+                    <button onClick={() => openGuide('manual')}>Manage key</button>
+                  </>
+                ) : (
+                  <>
+                    <span className="muted" style={{ flex: '1 1 240px' }}>
+                      {quota?.free_left != null
+                        ? <>Free live questions left today: <b className="num">{Math.max(0, quota.free_left)}</b> of <span className="num">{quota.free_per_day}</span>.</>
+                        : 'Live questions use a shared free AI allowance.'}
+                      {' '}The recorded examples are always free.
+                    </span>
+                    <button onClick={() => openGuide('manual')}>Use my own free key</button>
+                  </>
+                )}
               </div>
+              <UploadPanel upload={upload} onReady={onUpload} maxMb={quota?.upload_max_mb || 10} ttlMinutes={quota?.upload_ttl_minutes || 60} />
               <div className="row" style={{ alignItems: 'end' }}>
-                <label style={{ flex: '0 1 200px' }}>
+                <label style={{ flex: '0 1 220px' }}>
                   <span className="lab">Database</span>
                   <select value={database} onChange={(e) => setDatabase(e.target.value)}>
-                    {(databases.length ? databases : [{ name: database }]).map((d) => <option key={d.name} value={d.name}>{d.name}</option>)}
+                    {upload ? <option value={upload.id}>Your uploaded data</option> : null}
+                    {(databases.length ? databases : [{ name: 'shop' }]).map((d) => <option key={d.name} value={d.name}>{d.name} (demo)</option>)}
                   </select>
                 </label>
                 <label style={{ flex: '1 1 420px' }}>
                   <span className="lab">Question</span>
-                  <input type="text" value={question} maxLength={500} placeholder="Which city has the most Corporate customers?"
+                  <input type="text" value={question} maxLength={500} placeholder={upload && database === upload.id ? `e.g. How many rows are in ${upload.tables[0]?.name}?` : "Which city has the most Corporate customers?"}
                     onChange={(e) => setQuestion(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') runLive() }} />
                 </label>
               </div>
@@ -152,6 +195,12 @@ export default function Ask() {
           )}
         </div>
       </section>
+
+      {guide && mode === 'live' ? (
+        <div ref={guideRef}>
+          <KeyGuide reason={guide} onChange={(k) => { setKeys(k); if (Object.keys(k).length) setError('') }} onClose={() => setGuide(null)} />
+        </div>
+      ) : null}
 
       <Trace t={shown} />
     </main>

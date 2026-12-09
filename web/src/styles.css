@@ -93,6 +93,28 @@ body { margin: 0; }
 .t2s th { background: var(--panel2); font-weight: 600; }
 .t2s details summary { cursor: pointer; font-family: var(--px); font-size: 13px; color: var(--muted); min-height: 28px; }
 
+/* key guide, uploads, privacy */
+.t2s .lead { margin: 0; font-size: 16px; line-height: 1.55; font-weight: 600; }
+.t2s .mono { font-family: var(--mono); }
+.t2s .barbtn { margin-left: auto; min-height: 32px; padding: 2px 10px; font-size: 14px; box-shadow: none; background: var(--panel); }
+.t2s .barbtn:hover, .t2s .barbtn:active { transform: none; box-shadow: none; }
+.t2s .steps { margin: 0; padding-left: 26px; display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.5; }
+.t2s .steps li::marker { font-family: var(--mono); font-weight: 700; }
+.t2s .steps .muted { display: block; margin-top: 4px; }
+.t2s .btnlink { display: inline-block; margin: 6px 0 0; padding: 8px 14px; border: 3px solid var(--line); border-radius: 6px; background: var(--btn); color: var(--btnink); font-family: var(--px); font-weight: 600; text-decoration: none; box-shadow: 3px 3px 0 var(--shadow); }
+.t2s .btnlink:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--shadow); }
+.t2s .btnlink:focus-visible { outline: 3px dashed var(--ink); outline-offset: 3px; }
+.t2s label.check { flex-direction: row; align-items: flex-start; gap: 10px; font-size: 14.5px; line-height: 1.45; cursor: pointer; }
+.t2s label.check input { width: 20px; height: 20px; min-height: 0; margin: 1px 0 0; padding: 0; flex: 0 0 auto; accent-color: var(--btn); }
+.t2s .notice.ok { border-color: var(--ok); background: var(--okbg); color: var(--ok); }
+.t2s a.link.inline { display: inline; padding: 0; }
+.t2s .prose { font-size: 15px; line-height: 1.6; }
+.t2s .prose p { margin: 0 0 12px; }
+.t2s .prose p:last-child { margin-bottom: 0; }
+.t2s .prose ul, .t2s .prose ol { margin: 0 0 12px; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+.t2s .prose ul:last-child, .t2s .prose ol:last-child { margin-bottom: 0; }
+.t2s code { font-family: var(--mono); font-size: .92em; }
+
 /* bars */
 .t2s .track { height: 22px; border: 3px solid var(--line); background: var(--panel2); border-radius: 4px; overflow: hidden; flex: 1 1 220px; }
 .t2s .fill { height: 100%; background: var(--c1); animation: t2s-grow 1s steps(12) both; }

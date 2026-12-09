@@ -87,6 +87,28 @@ class Config:
     # api
     cors_origins: list[str] = field(default_factory=lambda: ["http://localhost:5173"])
     rate_limit_per_minute: int = 10
+    # Live questions each visitor may ask per day on the site's gateway key (0 = no daily cap).
+    # After that they are shown how to add their own free provider key.
+    free_questions_per_day: int = 0
+    # Per-minute limit for visitors who brought their own provider key.
+    own_key_rate_limit_per_minute: int = 6
+
+    # visitor uploads (CSV / Excel / SQLite), each a private temporary database
+    upload_max_mb: float = 10.0
+    upload_ttl_minutes: int = 60
+    upload_max_tables: int = 10
+    upload_max_rows_per_table: int = 200_000
+    upload_max_active: int = 100
+    upload_per_ip_per_hour: int = 10
+
+    # Model to use for each provider when a visitor brings their own key. Candidates whose
+    # provider the visitor has no key for are moved to one they do, so their questions
+    # never fall back to the site's quota.
+    byok_models: dict[str, str] = field(default_factory=lambda: {
+        "gemini": "gemini-3.1-flash-lite",
+        "groq": "openai/gpt-oss-20b",
+        "openrouter": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    })
 
     databases: dict[str, DatabaseSpec] = field(default_factory=dict)
     base_dir: Path = field(default_factory=Path.cwd)
@@ -134,7 +156,12 @@ _SECTION_KEYS = {
                "ddmin_budget": "ddmin_budget", "seed": "distinguish_seed"},
     "confidence": {"threshold": "confidence_threshold", "weights_path": "confidence_weights_path"},
     "eval": {"concurrency": "eval_concurrency"},
-    "api": {"cors_origins": "cors_origins", "rate_limit_per_minute": "rate_limit_per_minute"},
+    "api": {"cors_origins": "cors_origins", "rate_limit_per_minute": "rate_limit_per_minute",
+            "free_questions_per_day": "free_questions_per_day",
+            "own_key_rate_limit_per_minute": "own_key_rate_limit_per_minute"},
+    "uploads": {"max_mb": "upload_max_mb", "ttl_minutes": "upload_ttl_minutes",
+                "max_tables": "upload_max_tables", "max_rows_per_table": "upload_max_rows_per_table",
+                "max_active": "upload_max_active", "per_ip_per_hour": "upload_per_ip_per_hour"},
 }
 
 
@@ -146,6 +173,8 @@ def load_config(path: str | Path) -> Config:
         for key, attr in mapping.items():
             if key in raw.get(section, {}):
                 setattr(cfg, attr, raw[section][key])
+    if raw.get("byok", {}).get("models"):
+        cfg.byok_models = {**cfg.byok_models, **raw["byok"]["models"]}
     cands = raw.get("generation", {}).get("candidates")
     if cands:
         cfg.candidates = [CandidateSpec(**c) for c in cands]

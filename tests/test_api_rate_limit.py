@@ -8,6 +8,7 @@ from starlette.requests import Request
 
 ROOT = Path(__file__).resolve().parents[1]
 os.environ.setdefault("T2S_CONFIG", str(ROOT / "config.deploy.toml"))  # committed, unlike config.toml
+os.environ.setdefault("T2S_UPLOAD_DIR", str(ROOT / ".pytest_cache" / "t2s-uploads"))
 
 from api import main  # noqa: E402
 

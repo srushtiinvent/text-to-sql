@@ -95,12 +95,19 @@ class Pipeline:
 
     # --------------------------------------------------------------- the run
 
+    def forget(self, name: str) -> None:
+        """Drop a database's cached context (an upload that changed or expired)."""
+        self._contexts.pop(name, None)
+        self._locks.pop(name, None)
+
     async def ask(self, database: str, question: str, evidence: str = "",
-                  on_event: EventFn | None = None) -> dict:
-        cfg = self.cfg
+                  on_event: EventFn | None = None, *, llm=None, cfg: Config | None = None) -> dict:
+        """`llm` / `cfg` override the defaults for this one question (a visitor's own keys
+        and the models planned for them); everything else is shared."""
+        cfg = cfg or self.cfg
         t0 = time.perf_counter()
         timings: dict[str, float] = {}
-        llm = TrackedLLM(self.llm)
+        llm = TrackedLLM(llm or self.llm)
 
         async def emit(kind: str, data: dict):
             if on_event:

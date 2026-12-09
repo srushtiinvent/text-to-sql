@@ -14,3 +14,6 @@ web/dist/
 # BIRD dataset databases (too large for GitHub; download separately)
 bird/dev_databases/
 *.sqlite
+
+# local run logs
+*.log

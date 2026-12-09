@@ -1,5 +1,10 @@
 # Verified Text-to-SQL
 
+[![tests](https://github.com/srushtiinvent/text-to-sql/actions/workflows/ci.yml/badge.svg)](https://github.com/srushtiinvent/text-to-sql/actions/workflows/ci.yml)
+<!-- LIVE-DEMO: replace this comment with:  **Live demo:** https://<your-service>.onrender.com (first load can take ~1 minute while the free server wakes up) -->
+
+![A question going through the pipeline: 5 candidate queries, grouped by their results, a tiny example that tells the groups apart, the judge's decision, and the final answer with confidence](docs/img/demo.gif)
+
 Ask a database a question in plain English. Instead of trusting one LLM's SQL, this system **writes several candidate queries, runs them, and checks them against each other**. When they disagree, it builds a *tiny example database* that shows exactly where they differ and asks a judge to decide. When it still isn't sure, it **abstains and asks a clarifying question** instead of guessing.
 
 ```
@@ -31,6 +36,26 @@ On this run the judge did not yet beat majority vote: it picked correctly in 42%
 At confidence threshold 0.5 the system answered 98% of questions, with 61.2% accuracy on those. The confidence weights are not yet calibrated on a held-out split (`eval/calibrate.py`), so treat this as in-sample.
 
 Ablations (accuracy with each component removed) have not been run yet: `python -m eval.ablate --dataset bird/dev.json --db-root bird/dev_databases --limit 200`.
+
+## Design decisions
+
+The short version. The full reasoning, including what was rejected, is in [`docs/design.md`](docs/design.md).
+
+- **Several candidates instead of one model's answer.** On the BIRD sample, the first query was right 58% of the time, but at least one of the 5 candidates was right 74% of the time. Generating several and choosing well is where the accuracy is.
+- **Group by results, not by SQL text.** Two queries that look different but return the same rows agree. Two that look alike but return different rows don't. Row order, column order and int/float differences are ignored.
+- **Show the judge a tiny example, not just two queries.** When groups disagree, the system shrinks the real tables (delta debugging) to the few rows where they give different answers, for example one customer with one cancelled order. Reading "this query counts a cancelled order" is much easier for a model than comparing two 15-line queries.
+- **The judge can overrule the majority.** The biggest group isn't always right: three models can make the same mistake.
+- **Abstain when unsure.** Below a confidence threshold, it asks a clarifying question instead of guessing.
+- **Safety comes from the database, not from parsing SQL.** SQLite is opened read-only with an authorizer that only permits reads, `trusted_schema` off, a deadline and a row limit. Postgres uses a SELECT-only role in a read-only transaction. The SQL parser only produces friendlier error messages.
+- **No vector database.** A schema has at most a few thousand columns, so BM25 plus a numpy matrix is microseconds and has no extra infrastructure.
+- **Visitor data stays short-lived.** Uploads get an unguessable id, are never listed, are kept out of URLs and access logs, and are deleted after 60 minutes or on restart. Visitors' own API keys stay in their browser and are only forwarded per request.
+
+**Known limitations**
+
+- n=50 is small: each accuracy number is uncertain by about ±7 points.
+- Confidence weights aren't yet calibrated on a held-out split.
+- On the free hosting plan, the daily free-question count and uploads are kept in memory, so they reset when the server sleeps.
+- Postgres support is tested on the demo database only; BIRD is SQLite.
 
 ## How it works
 

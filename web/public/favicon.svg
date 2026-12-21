@@ -1,17 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" shape-rendering="crispEdges">
-  <!-- Same pixel art as <Logo /> in src/Decor.jsx, with each theme's colours fixed. -->
-  <style>
-    .frame, .cursor { fill: #2D4F80; }
-    .paper { fill: #FFFEF8; }
-    .lines { fill: #2D4F80; }
-    @media (prefers-color-scheme: dark) {
-      .frame, .cursor { fill: #5A7398; }
-      .paper { fill: #172235; }
-      .lines { fill: #7FB2EA; }
-    }
-  </style>
-  <path class="frame" d="M1 1h10v10H1z" />
-  <path class="paper" d="M2 2h8v8H2z" />
-  <path class="lines" d="M3 3h6v1H3zM3 5h4v1H3zM3 7h5v1H3z" />
-  <path class="cursor" d="M8 6h1v1h1v1H9v1H8V8H7V7h1z" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Same logo as the header: yellow tile, ink frame, white page, blue lines, ink cursor. -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#FFD95A" stroke="#1B2A4A" stroke-width="4"/>
+  <g shape-rendering="crispEdges" transform="translate(10 10) scale(3.6667)">
+    <path fill="#1B2A4A" d="M1 1h10v10H1z"/>
+    <path fill="#FFFFFF" d="M2 2h8v8H2z"/>
+    <path fill="#2D5AA0" d="M3 3h6v1H3zM3 5h4v1H3zM3 7h5v1H3z"/>
+    <path fill="#1B2A4A" d="M8 6h1v1h1v1H9v1H8V8H7V7h1z"/>
+  </g>
 </svg>

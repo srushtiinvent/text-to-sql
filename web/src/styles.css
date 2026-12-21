@@ -178,3 +178,101 @@ body { margin: 0; }
 .t2s .starters { display: flex; flex-direction: column; gap: 8px; }
 .t2s .starters .row { gap: 8px; }
 .t2s button.starter { font-family: var(--body); font-weight: 700; font-size: 14px; text-align: left; min-height: 38px; padding: 6px 12px; box-shadow: 2px 2px 0 var(--shadow); flex: 0 1 auto; }
+
+/* ================================================================
+   PLAYFUL-PRO THEME (Dec 2026): same family as Catalog Kitchen and
+   the LLM Gateway: chunky display type, crisp ink borders with offset
+   shadows, highlighter, mono labels with stars. Own palette: denim
+   blue, butter yellow, pink. Style-only layer; no logic changes.
+   ================================================================ */
+.t2s {
+  --px: 'Bricolage Grotesque', system-ui, sans-serif;
+  --body: 'Nunito', system-ui, sans-serif;
+  --mono2: 'Space Mono', ui-monospace, monospace;
+  --r: 14px; --r-sm: 10px;
+}
+.t2s.day {
+  --bg: #FFF8EC; --panel: #FFFFFF; --panel2: #F1F6FD;
+  --ink: #1B2A4A; --muted: #55607A; --line: #1B2A4A;
+  --bar: #FFE38A; --barink: #1B2A4A; --btn: #2D5AA0; --btnink: #FFFFFF; --shadow: #1B2A4A;
+  --c1: #BFD8F6; --c1ink: #12305E; --c2: #FFE38A; --c2ink: #4A3800;
+  --ok: #1F7A4D; --okbg: #DDF3E4; --warn: #9A4F00; --warnbg: #FFEBCC;
+  --code: #FBFAF6; --hi: #FFD95A; --pink: #F59AC0; --mint: #6FD3A6;
+  background-image: radial-gradient(rgba(27,42,74,.13) 1.2px, transparent 1.4px);
+  background-size: 24px 24px; background-position: 0 0;
+}
+.t2s.night {
+  --bg: #0E1424; --panel: #151D31; --panel2: #1B2540;
+  --ink: #F1F4FA; --muted: #A9B5CC; --line: #E8EDF7;
+  --bar: #2A3A63; --barink: #FFE9A6; --btn: #8DB7F0; --btnink: #0E1830; --shadow: #000000;
+  --c1: #2B4572; --c1ink: #DCE8FF; --c2: #5A4A1A; --c2ink: #FFE9A6;
+  --ok: #8FD9AE; --okbg: #183526; --warn: #F2D27A; --warnbg: #3A2E10;
+  --code: #10172A; --hi: #C9A646; --pink: #E58AB2; --mint: #5CC49A;
+}
+.t2s .decor .drift { display: none; }
+
+/* header: chunky title with highlighter, mono tagline */
+.t2s .brand { font-family: var(--px) !important; font-weight: 800 !important; font-size: 34px !important; letter-spacing: -.02em; line-height: 1.05 !important; }
+.t2s .brand { background: linear-gradient(transparent 58%, var(--hi) 58%, var(--hi) 92%, transparent 92%) no-repeat; background-size: 100% 100%; display: inline; padding: 0 4px; }
+.t2s.night .brand { background: linear-gradient(transparent 62%, rgba(201,166,70,.55) 62%, rgba(201,166,70,.55) 92%, transparent 92%) no-repeat; }
+.t2s header .lab { font-family: var(--mono2); font-size: 12px; letter-spacing: .14em; margin-top: 8px !important; color: var(--muted); }
+.t2s header .lab::before { content: "★ "; color: var(--pink); }
+.t2s header > .row > svg { background: var(--hi); border: 2.5px solid var(--line); border-radius: 12px; padding: 6px; box-shadow: 3px 3px 0 var(--shadow); width: 46px; height: 46px; }
+.t2s header > .row > svg path:first-child { fill: #1B2A4A; }
+.t2s header > .row > svg path:nth-child(2) { fill: #FFFFFF; }
+
+.t2s .lab { font-family: var(--mono2); font-weight: 700; font-size: 11.5px; letter-spacing: .1em; }
+
+/* windows: crisp ink border, offset shadow, round window dots */
+.t2s .win { border: 2.5px solid var(--line); border-radius: var(--r); box-shadow: 5px 5px 0 var(--shadow); background: var(--panel); }
+.t2s .bar { font-family: var(--px); font-weight: 800; font-size: 18px; letter-spacing: -.01em; padding: 10px 16px; border-bottom: 2.5px solid var(--line); border-radius: calc(var(--r) - 3px) calc(var(--r) - 3px) 0 0; }
+.t2s .dots i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--line); }
+.t2s .dots i:nth-child(1) { background: var(--pink); }
+.t2s .dots i:nth-child(2) { background: #FFFFFF; }
+.t2s .dots i:nth-child(3) { background: var(--mint); }
+.t2s.night .dots i:nth-child(2) { background: #FFE38A; }
+.t2s .pad { padding: 18px 20px; }
+.t2s .card { border: 2px solid var(--line); border-radius: var(--r-sm); background: var(--panel2); padding: 12px 14px; }
+.t2s .card.dashed { border-style: dashed; }
+
+/* buttons: chunky and pressable */
+.t2s button { font-family: var(--px); font-weight: 700; font-size: 15.5px; border: 2.5px solid var(--line); border-radius: 12px; box-shadow: 3px 3px 0 var(--shadow); transition: transform .1s ease, box-shadow .1s ease; }
+.t2s button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--shadow); }
+.t2s button:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--shadow); }
+.t2s button.on, .t2s button.go { background: var(--btn); color: var(--btnink); }
+.t2s button.chip, .t2s button.starter { font-family: var(--body); font-weight: 700; border-radius: var(--r-sm); }
+.t2s button.tabbtn { font-family: var(--mono2); border-radius: 999px; }
+.t2s input, .t2s select { border: 2.5px solid var(--line); border-radius: 12px; font-weight: 600; }
+.t2s button:focus-visible, .t2s input:focus-visible, .t2s select:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+.t2s .btnlink { font-family: var(--px); font-weight: 700; border-width: 2.5px; border-radius: 12px; }
+
+/* tags, letters, numbers */
+.t2s .tag { border-radius: 999px; border-width: 2px; padding: 1px 10px; }
+.t2s .tag.k1 { border-style: solid; }
+.t2s .letter { font-family: var(--px); font-weight: 800; border-radius: 10px; border-width: 2.5px; background: var(--hi); color: #1B2A4A; box-shadow: 2px 2px 0 var(--shadow); }
+.t2s.night .letter { background: #FFE38A; }
+.t2s .num { font-family: var(--mono2); }
+.t2s .track { border-width: 2.5px; border-radius: 999px; height: 18px; }
+.t2s .fill { border-radius: 999px; background: var(--btn); animation: t2s-grow 1s cubic-bezier(.2,.8,.2,1) both; }
+.t2s .fill.alt { background: var(--hi); background-image: repeating-linear-gradient(90deg, transparent 0 8px, rgba(27,42,74,.25) 8px 10px); }
+.t2s pre { border-radius: var(--r-sm); border-width: 2px; }
+.t2s .notice { border-radius: var(--r-sm); }
+.t2s details summary { font-family: var(--mono2); font-size: 12px; letter-spacing: .06em; }
+
+/* ticker like the gateway: mono caps with stars */
+.t2s .win.ticker { border-radius: 999px; box-shadow: 3px 3px 0 var(--shadow); padding: 8px 0; }
+.t2s .tick { font-family: var(--mono2); font-size: 12.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); }
+.t2s .tick span::before { content: "★"; color: var(--pink); margin-right: 18px; }
+
+/* --- tweaks: graph-paper grid instead of dots, no floating pixel art, one logo for both themes --- */
+.t2s.day { background-image: linear-gradient(rgba(45,90,160,.075) 1px, transparent 1px), linear-gradient(90deg, rgba(45,90,160,.075) 1px, transparent 1px); background-size: 28px 28px; background-position: -1px -1px; }
+.t2s.night { background-image: linear-gradient(rgba(141,183,240,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(141,183,240,.06) 1px, transparent 1px); background-size: 28px 28px; background-position: -1px -1px; }
+.t2s .decor { display: none; }
+.t2s header > .row > svg, .t2s.night header > .row > svg { background: #FFD95A; border-color: #1B2A4A; box-shadow: 3px 3px 0 #1B2A4A; }
+.t2s.night header > .row > svg { border-color: #E8EDF7; box-shadow: 3px 3px 0 #000; }
+.t2s header > .row > svg path:nth-child(1) { fill: #1B2A4A; }
+.t2s header > .row > svg path:nth-child(2) { fill: #FFFFFF; }
+.t2s header > .row > svg path:nth-child(3) { fill: #2D5AA0; }
+.t2s header > .row > svg path:nth-child(4) { fill: #1B2A4A; }
+/* light theme: cool airy blue-white page instead of cream */
+.t2s.day { --bg: #F4F8FE; --panel2: #EAF2FC; --code: #F8FBFF; background-color: #F4F8FE; }
